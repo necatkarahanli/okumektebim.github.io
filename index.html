@@ -2746,7 +2746,7 @@ document.addEventListener('input',e=>{
  else if(id==='enHw'&&ENT){ENT.hw=e.target.value}
 });
 /* BUILD: iç yapı numarası. Gösterilen sürüm her 15 yapıda 1 artar (yapı 100 -> sürüm 4, 115 -> 5, 130 -> 6) */
-const BUILD=123,APPVER=4+Math.floor((BUILD-100)/15);
+const BUILD=124,APPVER=4+Math.floor((BUILD-100)/15);
 let annPend=null,avTmp={pic:'',emo:''};
 const EMJ=['😀','😊','😇','🤩','😎','🥳','🤗','🧒','👦','👧','🧕','📖','🕌','🌙','⭐','🌟','🌷','🌸','🌳','🌈','🦋','🐱','🐶','🐰','🦁','🐼','🦉','🐢','🍎','⚽','🚀','💎'];
 function avPv(){const p=$('#avPv'),n=$('#eN');if(p)p.innerHTML=av((n&&n.value)||'?','big',avTmp)}
