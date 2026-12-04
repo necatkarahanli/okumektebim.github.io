@@ -150,6 +150,7 @@ bdi,.unum{white-space:nowrap}
 .row .s{color:var(--mute);font-size:14.5px}
 .date{font-family:var(--f-num);color:var(--mute);font-size:16px;white-space:nowrap}
 .empty{padding:30px 16px;text-align:center;color:var(--mute)}
+.stbar{display:flex;align-items:center;justify-content:space-between;gap:8px}.stbar .back{min-width:0}.stnav{display:flex;align-items:center;gap:4px;flex:none}.stnav button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:36px;border-radius:12px;background:var(--soft);color:var(--ink)}.stnav b{font-size:13px;color:var(--mute);min-width:30px;text-align:center}
 .back{display:inline-flex;align-items:center;gap:10px;color:var(--mute);font-size:16px;padding:8px 0}
 
 /* students */
@@ -1106,6 +1107,7 @@ const ROWS=[
 ['clDelQ',"Bu sınıf silinecek. İçindeki öğrenciler silinmez, sınıfsız kalır. Devam edilsin mi?","This class will be deleted. Its students are not deleted; they become unassigned. Continue?","سيُحذف هذا الصف. لا يُحذف طلابه بل يصبحون بلا صف. هل تريد المتابعة؟","بۇ سىنىپ ئۆچۈرۈلىدۇ. ئوقۇغۇچىلار ئۆچۈرۈلمەيدۇ، سىنىپسىز قالىدۇ. داۋاملاشتۇرامسىز؟"],
 ['errClassExists',"Bu adda bir sınıf zaten var.","A class with this name already exists.","يوجد صف بهذا الاسم بالفعل.","بۇ نامدا سىنىپ ئاللىقاچان بار."],
 ['backClasses',"Sınıflara dön","Back to classes","العودة إلى الصفوف","سىنىپلارغا قايتىش"],
+['stPrev',"Önceki öğrenci","Previous student","الطالب السابق","ئالدىنقى ئوقۇغۇچى"],['stNext',"Sonraki öğrenci","Next student","الطالب التالي","كېيىنكى ئوقۇغۇچى"],
 ['backStudents',"Öğrencilere dön","Back to students","العودة إلى الطلاب","ئوقۇغۇچىلارغا قايتىش"],
 ['addToClass',"Sınıfa öğrenci ekle","Add a student to this class","إضافة طالب إلى هذا الصف","بۇ سىنىپقا ئوقۇغۇچى قوشۇش"],
 ['add',"Ekle","Add","إضافة","قوشۇش"],
@@ -1876,6 +1878,7 @@ function progHTML(s){
  const svg=(inner,h)=>`<svg viewBox="0 0 ${W} ${h}" width="100%" role="img" dir="ltr" style="display:block;font-family:var(--f-ui)">${inner}</svg>`;
  return `${cycleCard(s.id)}${juzGrid(s.id)}`;
 }
+function stuSibs(id){let A=STU();if(navFrom.startsWith('class-')){const c=navFrom.slice(6),B=A.filter(x=>x.cls===c);if(B.some(x=>x.id===id))A=B}const i=A.findIndex(x=>x.id===id),n=A.length;return{i,n,p:A[(i-1+n)%n],x:A[(i+1)%n]}}
 function viewStudent(u,id){
  const s=byId(id);if(!s)return '';
  const isStaff=staff(u),st=stat(id),RI=rankInfo(s,7),NQ=!!s.nq,wkG=S.grades.filter(g=>g.sid===id&&g.k==='wk').sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.id-a.id);
@@ -1883,7 +1886,7 @@ function viewStudent(u,id){
  const bt=back==='leaderboard'?t('nRank'):back.startsWith('class-')?t('backClasses'):back.startsWith('dash-')?t('nDash'):back==='home'?t('nChildren'):t('backStudents');
  const tile=(a,b)=>`<div class="card tile"><div class="a">${a}</div><div class="b">${b}</div></div>`;
  const dl=S.lessons.filter(l=>l.sid===id&&l.date===CAL.sel),dg=gradesAll(id).filter(g=>g.date===CAL.sel);
- let h=`<div class="dtw"><div class="dtl"><button class="back" data-go="${back}">${I('left',22)} ${bt}</button>
+ const SL=stuSibs(id);let h=`<div class="dtw"><div class="dtl"><div class="stbar"><button class="back" data-go="${back}">${I('left',22)} ${bt}</button>${SL.n>1?`<div class="stnav"><button data-go="student-${SL.p.id}" aria-label="${t('stPrev')}: ${esc(SL.p.name)}" title="${esc(SL.p.name)}">${I(RTL()?'right':'left',20)}</button><b dir="ltr">${SL.i+1}/${SL.n}</b><button data-go="student-${SL.x.id}" aria-label="${t('stNext')}: ${esc(SL.x.name)}" title="${esc(SL.x.name)}">${I(RTL()?'left':'right',20)}</button></div>`:''}</div>
  <div class="card sd"><div class="sdt">${stPill(s)}<div class="sda"><button class="btn sm" data-act="rep-sheet" data-id="${id}">${I('clip',16)} ${t('rep')}</button>${isStaff?`<button class="btn sm ghost" data-act="karne-sheet" data-id="${id}">${I('trophy',16)} ${t('knBtn')}</button>`:''}${isStaff?`<button class="menu-btn" data-act="edit-student" data-id="${id}" aria-label="${t('studentSet')}">${I('edit',20)}</button>`:''}</div></div>${av(s.name,'big',s)}<div style="min-width:0"><div class="nm">${esc(s.name).replace(/_/g,'_<wbr>')}</div><div class="cd no" style="display:flex;align-items:center;gap:8px"><span>${s.no}</span>${isStaff?`<button data-act="copy" data-v="${s.no}" aria-label="${t('copy')}" style="color:var(--gold-ink);display:grid;place-items:center;padding:6px;margin:-6px 0">${I('copy',18)}</button>`:''}</div><div class="cd">${s.cls?t('sClass')+': <bdi>'+esc(s.cls)+'</bdi>':t('noClass')}</div>${s.nq?'':`<div class="cd">${t('sNow')}: <bdi>${pos(s)}</bdi></div>`}${s.note?`<div class="cd">${esc(s.note)}</div>`:''}${tNames(s)?`<div class="cd">${t(stTch(s).length>1?'teachersL':'teacherL')}: ${esc(tNames(s))}</div>`:''}
  </div><div class="sdr"><span class="chip k"><span class="sdl">${I('trophy',15)} ${t('rankP')}</span><b class="sdv"><bdi dir="ltr">${RI&&RI.pts>0?RI.rank+'/'+RI.rt:'—'}</bdi></b></span>${NQ?'':`<span class="chip k"><span class="sdl">${I('book',15)} ${t('rankM')}</span><b class="sdv"><bdi dir="ltr">${RI&&RI.m>0?RI.rankM+'/'+RI.rt:'—'}</bdi></b></span>`}</div></div>
  ${NQ?`<div class="sec-h" style="margin-bottom:0;flex-wrap:wrap;gap:8px"><h2>${t('wkList')}</h2>${isStaff?`<div class="trow"><button class="btn sm" data-act="add-lesson-sheet" data-id="${id}">${I('plus',16)} ${t('wkL')}</button><button class="btn sm ghost" data-act="scan-lesson" data-id="${id}">${I('camera',16)} ${t('scanBtn')}</button></div>`:''}</div><div class="rows">${wkG.slice(0,12).map(g=>gradeCard(g,false)).join('')||`<div class="empty">${t('noItems')}</div>`}</div>`:`${isStaff?`<div class="trow" style="margin-top:14px"><button class="btn sm" data-act="add-lesson-sheet" data-id="${id}">${I('plus',16)} ${t('addLesson')}</button><button class="btn sm ghost" data-act="add-grade-sheet" data-id="${id}">${I('plus',16)} ${t('addGrade')}</button><button class="btn sm ghost" data-act="scan-lesson" data-id="${id}">${I('camera',16)} ${t('scanBtn')}</button></div>`:''}<div class="sec-h" style="margin:8px 0 0"><h2 style="margin:0;font-size:22px">${t('calT')}</h2></div>${calHTML(s)}`}
@@ -2731,6 +2734,10 @@ function act(a,el){
  case 'unlink':if(CLOUD){const l=S.links.find(x=>x.pid===+el.dataset.p&&x.sid===+el.dataset.s);if(l)CL.db.doc('links/'+l.id).delete().catch(cloudFail);break}S.links=S.links.filter(l=>!(l.pid===+el.dataset.p&&l.sid===+el.dataset.s));save();render();break;
  }
 }
+
+(()=>{let x0=0,y0=0,t0=0,ok=false;const m=document.getElementById('main');if(!m)return;
+m.addEventListener('touchstart',e=>{ok=false;if(e.touches.length!==1||!/^#student-/.test(location.hash))return;const tg=e.target;if(tg.closest&&tg.closest('input,textarea,select,table,.sheet,.modal,[data-noswipe]'))return;let n=tg;while(n&&n!==m){if(n.scrollWidth>n.clientWidth+4&&/(auto|scroll)/.test(getComputedStyle(n).overflowX))return;n=n.parentNode}x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();ok=true},{passive:true});
+m.addEventListener('touchend',e=>{if(!ok)return;ok=false;const c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;if(Math.abs(dx)<90||Math.abs(dy)>Math.abs(dx)*.5||Date.now()-t0>700)return;{const sh=document.getElementById('sheet');if(sh&&!sh.hidden)return}const id=+location.hash.slice(9);if(!id)return;const L=stuSibs(id);if(L.n<2)return;const next=RTL()?dx>0:dx<0;location.hash='student-'+(next?L.x.id:L.p.id)},{passive:true})})();
 document.addEventListener('click',e=>{
  if(e.target.id==='sheet'){closeSheet();return}
  const g=e.target.closest('[data-go]');
@@ -2746,7 +2753,7 @@ document.addEventListener('input',e=>{
  else if(id==='enHw'&&ENT){ENT.hw=e.target.value}
 });
 /* BUILD: iç yapı numarası. Gösterilen sürüm her 15 yapıda 1 artar (yapı 100 -> sürüm 4, 115 -> 5, 130 -> 6) */
-const BUILD=124,APPVER=4+Math.floor((BUILD-100)/15);
+const BUILD=125,APPVER=4+Math.floor((BUILD-100)/15);
 let annPend=null,avTmp={pic:'',emo:''};
 const EMJ=['😀','😊','😇','🤩','😎','🥳','🤗','🧒','👦','👧','🧕','📖','🕌','🌙','⭐','🌟','🌷','🌸','🌳','🌈','🦋','🐱','🐶','🐰','🦁','🐼','🦉','🐢','🍎','⚽','🚀','💎'];
 function avPv(){const p=$('#avPv'),n=$('#eN');if(p)p.innerHTML=av((n&&n.value)||'?','big',avTmp)}
